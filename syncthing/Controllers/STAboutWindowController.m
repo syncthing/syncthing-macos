@@ -66,7 +66,6 @@
 - (IBAction) clickedCheckForUpdates:(id)sender {
 	SUUpdater *updater = [SUUpdater updaterForBundle:[NSBundle mainBundle]];
 	[updater checkForUpdates:nil];
-	[updater installUpdatesIfAvailable];
 }
 
 @end
