@@ -141,13 +141,6 @@
     }
 }
 
-- (void) sendNotification:(NSString *)text {
-    NSUserNotification *notification = [[NSUserNotification alloc] init];
-    notification.title = NSLocalizedString(@"Syncthing", @"Notification title");
-    notification.informativeText = text;
-    [[NSUserNotificationCenter defaultUserNotificationCenter] deliverNotification:notification];
-}
-
 - (void) updateStatusIcon:(NSString *)icon {
 	_statusItem.button.image = [NSImage imageNamed:icon];
 	[_statusItem.button.image setTemplate:YES];
@@ -269,7 +262,7 @@
     [_statusMonitor stopMonitoring];
 
     [self updateStatusIcon:@"StatusIconNotify"];
-    [_statusItem setToolTip:@""];
+    _statusItem.button.toolTip = @"";
     _statusItem.menu = nil;
 
     [NSApp performSelector:@selector(terminate:) withObject:nil];
