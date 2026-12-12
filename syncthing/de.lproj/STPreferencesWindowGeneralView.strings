@@ -12,3 +12,7 @@
 "QoS-Df-C01.title" = "Normal";
 "QoS-Bg-C01.title" = "Hintergrund";
 "QoS-Hp-C01.title" = "Im Hintergrund spart Energie, kann aber große Scans verlangsamen. Eine Änderung startet Syncthing automatisch neu.";
+"Og8-oM-kqL.title" = "Proxy für Syncthing verwenden";
+"zcy-s6-PPy.title" = "Proxy";
+"uUl-r5-Ao4.placeholderString" = "socks5://127.0.0.1:7890";
+"5k2-60-Pg8.title" = "Unterstützt socks5://, http:// und https://. Eine Änderung startet Syncthing automatisch neu.";
