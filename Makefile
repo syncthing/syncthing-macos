@@ -14,3 +14,9 @@ update-release:
 	$(MAKE) -C cmd/update-release run
 clean:
 	rm -Rf Build Index Logs ModuleCache.noindex info.plist
+
+.PHONY: test
+test:
+	@set -e; dir=$$(mktemp -d); trap 'rm -f "$$dir/test"; rmdir "$$dir"' EXIT; \
+	swiftc syncthing/DaemonProcess.swift tests/DaemonProcessTests.swift -o "$$dir/test"; \
+	"$$dir/test"
