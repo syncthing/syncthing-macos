@@ -7,6 +7,7 @@
 //
 
 #import <Cocoa/Cocoa.h>
+#import <Sparkle/Sparkle.h>
 
 #import "XGSyncthing.h"
 #import "STStatusMonitor.h"
@@ -18,5 +19,6 @@
 
 @property (weak) IBOutlet NSMenu *Menu;
 @property (nonatomic, readonly) NSStatusItem *statusItem;
+@property (nonatomic, readonly) SPUStandardUpdaterController *updaterController;
 
 @end

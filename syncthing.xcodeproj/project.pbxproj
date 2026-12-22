@@ -712,7 +712,7 @@
 			repositoryURL = "https://github.com/sparkle-project/Sparkle.git";
 			requirement = {
 				kind = exactVersion;
-				version = 1.27.3;
+				version = 2.11.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

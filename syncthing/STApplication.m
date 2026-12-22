@@ -29,6 +29,7 @@
 @implementation STAppDelegate
 
 - (void) applicationDidFinishLaunching:(NSNotification *)aNotification {
+    _updaterController = [[SPUStandardUpdaterController alloc] initWithUpdaterDelegate:nil userDriverDelegate:nil];
     _syncthing = [[XGSyncthing alloc] init];
 
     [[NSNotificationCenter defaultCenter] addObserver:self
