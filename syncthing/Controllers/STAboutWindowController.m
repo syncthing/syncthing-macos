@@ -7,8 +7,8 @@
 //
 
 #import <Foundation/Foundation.h>
-#import <Sparkle/Sparkle.h>
 #import "STAboutWindowController.h"
+#import "STApplication.h"
 
 @interface STAboutWindowController ()
 
@@ -64,8 +64,7 @@
 }
 
 - (IBAction) clickedCheckForUpdates:(id)sender {
-	SUUpdater *updater = [SUUpdater updaterForBundle:[NSBundle mainBundle]];
-	[updater checkForUpdates:nil];
+	[((STAppDelegate *)NSApp.delegate).updaterController checkForUpdates:sender];
 }
 
 @end
