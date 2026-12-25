@@ -12,3 +12,7 @@
 "QoS-Ut-C01.title" = "实用";
 "QoS-Bg-C01.title" = "后台";
 "QoS-Hp-C01.title" = "后台可节能省电，但会导致大型扫描速度变慢。更改会自动重启 Syncthing。";
+"Og8-oM-kqL.title" = "为 Syncthing 使用代理";
+"zcy-s6-PPy.title" = "代理";
+"uUl-r5-Ao4.placeholderString" = "socks5://127.0.0.1:7890";
+"5k2-60-Pg8.title" = "支持 socks5://、http:// 和 https://。更改会自动重启 Syncthing 守护进程。";
