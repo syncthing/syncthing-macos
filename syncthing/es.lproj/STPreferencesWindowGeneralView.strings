@@ -40,3 +40,7 @@
 
 /* Class = "NSTextFieldCell"; title = "Background saves energy but can make large scans slower. Changes restart Syncthing automatically."; ObjectID = "QoS-Hp-C01"; */
 "QoS-Hp-C01.title" = "Segundo plano ahorra energía, pero puede ralentizar los análisis grandes. Los cambios reinician Syncthing automáticamente.";
+"Og8-oM-kqL.title" = "Usar proxy para Syncthing";
+"zcy-s6-PPy.title" = "Proxy";
+"uUl-r5-Ao4.placeholderString" = "socks5://127.0.0.1:7890";
+"5k2-60-Pg8.title" = "Admite socks5://, http:// y https://. Los cambios reinician automáticamente el servicio de Syncthing.";
