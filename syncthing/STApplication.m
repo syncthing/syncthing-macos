@@ -3,9 +3,11 @@
 #import "STPreferencesWindowGeneralViewController.h"
 #import "Syncthing-Swift.h"
 
-@interface STAppDelegate ()
+@interface STAppDelegate () <NSViewToolTipOwner>
 
 @property (nonatomic, strong, readwrite) NSStatusItem *statusItem;
+@property (nonatomic, copy) NSString *statusTooltip;
+@property (nonatomic) NSToolTipTag statusTooltipTag;
 @property (nonatomic, strong, readwrite) XGSyncthing *syncthing;
 @property (nonatomic, strong, readwrite) NSString *executable;
 @property (nonatomic, strong, readwrite) NSString *arguments;
@@ -64,6 +66,25 @@
     }
 
     [self updateStatusIcon:@"StatusIconNotify"];
+
+    // Updating the native tooltip on status changes can leave it stuck on screen (#316).
+    // Let AppKit request the text on hover and track the variable-width button.
+    NSStatusBarButton *button = _statusItem.button;
+    _statusTooltipTag = [button addToolTipRect:button.bounds owner:self userData:NULL];
+    [[NSNotificationCenter defaultCenter] addObserver:self
+                                             selector:@selector(statusButtonFrameChanged:)
+                                                 name:NSViewFrameDidChangeNotification
+                                               object:button];
+}
+
+- (void)statusButtonFrameChanged:(NSNotification *)notification {
+    NSStatusBarButton *button = notification.object;
+    [button removeToolTip:_statusTooltipTag];
+    _statusTooltipTag = [button addToolTipRect:button.bounds owner:self userData:NULL];
+}
+
+- (NSString *)view:(NSView *)view stringForToolTip:(NSToolTipTag)tag point:(NSPoint)point userData:(void *)data {
+    return self.statusTooltip ?: @"";
 }
 
 - (NSString*)applicationSupportDirectoryFor:(NSString*)application {
@@ -151,8 +172,7 @@
     if (version == nil) {
         version = @"";
     }
-    NSString *toolTip = [NSString stringWithFormat:NSLocalizedString(@"Syncthing %@\n%@", @"Tooltip template"), version, status];
-    [_statusItem.button setToolTip:toolTip];
+    self.statusTooltip = [NSString stringWithFormat:NSLocalizedString(@"Syncthing %@\n%@", @"Tooltip template"), version, status];
 }
 
 - (void) syncMonitorStatusChanged:(SyncthingStatus)status {
@@ -262,7 +282,8 @@
     [_statusMonitor stopMonitoring];
 
     [self updateStatusIcon:@"StatusIconNotify"];
-    _statusItem.button.toolTip = @"";
+    [[NSNotificationCenter defaultCenter] removeObserver:self name:NSViewFrameDidChangeNotification object:_statusItem.button];
+    [_statusItem.button removeToolTip:_statusTooltipTag];
     _statusItem.menu = nil;
 
     [NSApp performSelector:@selector(terminate:) withObject:nil];
