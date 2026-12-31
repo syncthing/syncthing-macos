@@ -50,6 +50,8 @@ type SparkleEnclosure struct {
 	SparkleVersion string `xml:"sparkle:version,attr"`
 	Type string `xml:"type,attr"`
 	URL string `xml:"url,attr"`
+	Length int `xml:"length,attr,omitempty"`
+	EdSignature string `xml:"sparkle:edSignature,attr,omitempty"`
 }
 
 func (s *Sparkle) String() string {

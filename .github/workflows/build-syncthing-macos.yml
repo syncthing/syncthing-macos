@@ -137,6 +137,9 @@ jobs:
     outputs:
       published: ${{ steps.publish.outputs.published }}
     steps:
+      # Sources for cmd/ghreleases2appcast and syncthing/Info.plist, used to sign the DMG.
+      - uses: actions/checkout@v4
+
       - name: Download notarized DMG
         uses: actions/download-artifact@v4
         with:
@@ -147,6 +150,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          SPARKLE_ED_PRIVATE_KEY: ${{ secrets.SPARKLE_ED_PRIVATE_KEY }}
         run: |
           set -euo pipefail
           dmg="$(ls Syncthing-*.dmg | head -1)"
@@ -275,11 +279,17 @@ jobs:
               echo "Release notes: https://github.com/syncthing/syncthing/releases/tag/v${stver}"
             fi
           } > release-notes.md
+
+          # Sparkle EdDSA signature of the DMG, read back by cmd/ghreleases2appcast.
+          # Fails, so nothing is published, when the key is missing or does not
+          # match SUPublicEDKey: apps would reject the update.
+          go -C cmd/ghreleases2appcast run . -sign "$PWD/$dmg" > "$dmg.edsig"
+
           gh release create "$tag" \
             --target "$GITHUB_SHA" \
             --title "$tag" \
             --notes-file release-notes.md \
-            "$dmg"
+            "$dmg" "$dmg.edsig"
           echo "published=true" >> "$GITHUB_OUTPUT"
 
   regenerate-appcast:

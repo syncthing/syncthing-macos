@@ -26,6 +26,8 @@ var githubRepo string
 var appcastURL string
 var outFilename string
 var withPrereleases bool
+var signFile string
+var infoPlist string
 
 func init() {
 	flag.BoolVar(&withPrereleases, "with-prereleases", false, "Enable appcasting prereleases")
@@ -33,7 +35,8 @@ func init() {
 	flag.StringVar(&githubOrg, "github-org", "syncthing", "Organisation name on github")
 	flag.StringVar(&githubRepo, "github-repo", "syncthing-macos", "Repository name on github")
 	flag.StringVar(&appcastURL, "appcast-url", "https://upgrades.syncthing.net/syncthing-macos/appcast.xml", "Sparkle appcast.xml URL")
-	flag.Parse()
+	flag.StringVar(&signFile, "sign", "", "Print the Sparkle EdDSA signature of this file, using the key in $SPARKLE_ED_PRIVATE_KEY, and exit")
+	flag.StringVar(&infoPlist, "info-plist", "../../syncthing/Info.plist", "Info.plist whose SUPublicEDKey the signing key must match")
 }
 
 func getGHOAuth2ClientFromEnv() *http.Client {
@@ -53,6 +56,14 @@ func getGHOAuth2ClientFromEnv() *http.Client {
 }
 
 func main() {
+	flag.Parse()
+	if signFile != "" {
+		if err := printSignature(signFile, infoPlist); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
+
 	// Load github releases
 	log.Printf("loading github releases from %s/%s", githubOrg, githubRepo)
 
@@ -147,19 +158,32 @@ func githubRepositoryReleaseToSparkleItem(release *github.RepositoryRelease) (Sp
 	}
 
 	// Search for dmg in release assets
-	var dmgAssetURL string
+	var dmgAsset *github.ReleaseAsset
 
-	for _, asset := range release.Assets {
-		url := asset.GetBrowserDownloadURL()
-		if !strings.HasSuffix(url, ".dmg") {
-			continue
+	for i, asset := range release.Assets {
+		if strings.HasSuffix(asset.GetBrowserDownloadURL(), ".dmg") {
+			dmgAsset = &release.Assets[i]
+			break
 		}
-		dmgAssetURL = url
-		break
 	}
 
-	if dmgAssetURL == "" {
+	if dmgAsset == nil {
 		return SparkleItem{}, fmt.Errorf("no dmg found for release %s", rTag)
+	}
+
+	// EdDSA signature uploaded next to the dmg by the release workflow (-sign).
+	// Releases from before EdDSA signing have none.
+	var edSignature string
+	for _, asset := range release.Assets {
+		if asset.GetName() != dmgAsset.GetName()+".edsig" {
+			continue
+		}
+		sig, err := fetchText(asset.GetBrowserDownloadURL())
+		if err != nil {
+			// An unsigned item would be rejected by apps with SUPublicEDKey: keep the old appcast instead.
+			log.Fatalf("release %s: fetch EdDSA signature: %v", rTag, err)
+		}
+		edSignature = sig
 	}
 
 	// Translate github Markdown description to HTML and add the item to the list
@@ -172,12 +196,27 @@ func githubRepositoryReleaseToSparkleItem(release *github.RepositoryRelease) (Sp
 		Enclosure: SparkleEnclosure{
 			SparkleShortVersionString: rTag,
 			SparkleVersion:            sparkleVersion,
-			URL:                       dmgAssetURL,
+			URL:                       dmgAsset.GetBrowserDownloadURL(),
 			Type:                      "application/octet-stream",
+			Length:                    dmgAsset.GetSize(),
+			EdSignature:               edSignature,
 		},
 	}
 
 	return item, nil
+}
+
+func fetchText(url string) (string, error) {
+	resp, err := http.Get(url)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("GET %s: %s", url, resp.Status)
+	}
+	body, err := ioutil.ReadAll(resp.Body)
+	return strings.TrimSpace(string(body)), err
 }
 
 func sparkleItemCheckCriticalUpdate(item *SparkleItem) {
