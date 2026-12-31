@@ -12,3 +12,7 @@
 "QoS-Ut-C01.title" = "Yardımcı uygulama";
 "QoS-Bg-C01.title" = "Arka plan";
 "QoS-Hp-C01.title" = "Arka plan enerji tasarrufu sağlar ancak büyük taramaları yavaşlatabilir. Değişiklikler Syncthing’i otomatik olarak yeniden başlatır.";
+"Og8-oM-kqL.title" = "Syncthing için proksi kullan";
+"zcy-s6-PPy.title" = "Proksi";
+"uUl-r5-Ao4.placeholderString" = "socks5://127.0.0.1:7890";
+"5k2-60-Pg8.title" = "socks5://, http:// ve https:// destekler. Değişiklikler Syncthing arka plan programını otomatik olarak yeniden başlatır.";
