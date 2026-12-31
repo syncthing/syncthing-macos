@@ -34,39 +34,41 @@ let MaxKeepLogLines = 200
         }
     }
 
-    private func launchEnvironment() -> [String: String] {
-        var environment = ProcessInfo.processInfo.environment
+    static func launchEnvironment(
+        inheriting environment: [String: String] = ProcessInfo.processInfo.environment,
+        defaults: UserDefaults = .standard
+    ) -> [String: String] {
+        var environment = environment
         environment["STNOUPGRADE"] = "true"
 
-        let defaults = UserDefaults.standard
-        if defaults.object(forKey: "UseProxy") != nil {
-            let proxyURL = defaults.string(forKey: "ProxyURL")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            if defaults.bool(forKey: "UseProxy") && !proxyURL.isEmpty {
-                environment["all_proxy"] = proxyURL
-                environment["ALL_PROXY"] = proxyURL
-
-                let bypassHosts = "127.0.0.1,localhost"
-                if let existing = environment["no_proxy"], !existing.isEmpty {
-                    if !existing.contains("127.0.0.1") || !existing.contains("localhost") {
-                        environment["no_proxy"] = "\(existing),\(bypassHosts)"
-                    }
-                } else {
-                    environment["no_proxy"] = bypassHosts
-                }
-
-                if let existing = environment["NO_PROXY"], !existing.isEmpty {
-                    if !existing.contains("127.0.0.1") || !existing.contains("localhost") {
-                        environment["NO_PROXY"] = "\(existing),\(bypassHosts)"
-                    }
-                } else {
-                    environment["NO_PROXY"] = bypassHosts
-                }
-            } else {
-                environment.removeValue(forKey: "all_proxy")
-                environment.removeValue(forKey: "ALL_PROXY")
-                environment.removeValue(forKey: "no_proxy")
-                environment.removeValue(forKey: "NO_PROXY")
+        let proxyURL = defaults.string(forKey: "ProxyURL")?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        // An unset preference also appears unchecked in Preferences.
+        guard defaults.bool(forKey: "UseProxy"), !proxyURL.isEmpty else {
+            for key in ["all_proxy", "ALL_PROXY", "http_proxy", "HTTP_PROXY",
+                        "https_proxy", "HTTPS_PROXY", "no_proxy", "NO_PROXY"] {
+                environment.removeValue(forKey: key)
             }
+            return environment
+        }
+
+        environment["all_proxy"] = proxyURL
+        environment["ALL_PROXY"] = proxyURL
+
+        let bypassHosts = "127.0.0.1,localhost"
+        if let existing = environment["no_proxy"], !existing.isEmpty {
+            if !existing.contains("127.0.0.1") || !existing.contains("localhost") {
+                environment["no_proxy"] = "\(existing),\(bypassHosts)"
+            }
+        } else {
+            environment["no_proxy"] = bypassHosts
+        }
+
+        if let existing = environment["NO_PROXY"], !existing.isEmpty {
+            if !existing.contains("127.0.0.1") || !existing.contains("localhost") {
+                environment["NO_PROXY"] = "\(existing),\(bypassHosts)"
+            }
+        } else {
+            environment["NO_PROXY"] = bypassHosts
         }
 
         return environment
@@ -110,7 +112,7 @@ let MaxKeepLogLines = 200
         shouldTerminate = false
 
         let p = Process()
-        p.environment = launchEnvironment()
+        p.environment = DaemonProcess.launchEnvironment()
         p.arguments = ["--no-browser", "--no-restart", "--logfile=default"]
         p.arguments?.append(contentsOf: self.arguments)
         p.launchPath = path
