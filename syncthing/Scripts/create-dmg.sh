@@ -39,8 +39,13 @@ else
 	fi
 
 	if [[ ! -z "${SELECTED_IDENTITY}" ]]; then
-		codesign --verbose --force --deep -o runtime --sign "${SELECTED_IDENTITY}" "${STAGING_APP}/Contents/Frameworks/Sparkle.framework/Versions/A/Resources/AutoUpdate.app"
-		codesign --verbose --force -o runtime --sign "${SELECTED_IDENTITY}" "${STAGING_APP}/Contents/Frameworks/Sparkle.framework/Versions/A"
+		# Sparkle 2: sign nested helpers inside-out, see https://sparkle-project.org/documentation/sandboxing/#code-signing
+		SPARKLE="${STAGING_APP}/Contents/Frameworks/Sparkle.framework"
+		codesign --verbose --force -o runtime --sign "${SELECTED_IDENTITY}" "${SPARKLE}/Versions/B/XPCServices/Installer.xpc"
+		codesign --verbose --force -o runtime --preserve-metadata=entitlements --sign "${SELECTED_IDENTITY}" "${SPARKLE}/Versions/B/XPCServices/Downloader.xpc"
+		codesign --verbose --force -o runtime --sign "${SELECTED_IDENTITY}" "${SPARKLE}/Versions/B/Autoupdate"
+		codesign --verbose --force -o runtime --sign "${SELECTED_IDENTITY}" "${SPARKLE}/Versions/B/Updater.app"
+		codesign --verbose --force -o runtime --sign "${SELECTED_IDENTITY}" "${SPARKLE}"
 		codesign --force --deep --options=runtime --sign "${SELECTED_IDENTITY}" "${STAGING_APP}"
 	fi
 
